@@ -1,11 +1,9 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Runtime.CompilerServices;
 using GameConsole;
 using GameConsole.CommandTree;
 using UnityEngine;
 using Console = GameConsole.Console;
-using Object = UnityEngine.Object;
 
 namespace CSharpScripter.Commands;
 

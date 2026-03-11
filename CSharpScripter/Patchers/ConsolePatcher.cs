@@ -1,7 +1,6 @@
 ﻿using CSharpScripter.Commands;
 using GameConsole;
 using HarmonyLib;
-using UnityEngine;
 
 namespace CSharpScripter.Patchers;
 [HarmonyPatch(typeof(Console))]
@@ -19,7 +18,7 @@ public static class ConsolePatcher
     public static bool ProcessInputPrefix(Console __instance, string text)
     {
         if (!ReplModeCommand.IsInReplMode(out var repl)) return true;
-        
+
         repl.RunLine(text);
         return false;
     }

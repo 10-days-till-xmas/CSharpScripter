@@ -11,6 +11,7 @@ public static class ConsolePatcher
     public static void AwakePostfix(Console __instance)
     {
         __instance.RegisterCommand(new ReplModeCommand(__instance));
+        __instance.RegisterCommand(new ScripterCommand(__instance));
     }
 
     [HarmonyPrefix]

@@ -42,10 +42,10 @@ public sealed class CSharpRepl : MonoBehaviour, IConsoleLogger
         _scriptState = _scriptState is null
                            ? await CSharpScript.RunAsync(line,
                                  ScriptOptions,
-                                 globals: new Globals(this))
+                                 globals: new ReplGlobals(this))
                            : await _scriptState.ContinueWithAsync(line, ScriptOptions);
     }
-    
+
     private Task? _currentScriptRunTask = null;
     private void Update()
     {

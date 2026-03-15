@@ -37,7 +37,7 @@ public sealed class CSharpRepl : MonoBehaviour, IConsoleLogger
             OnReplExit?.Invoke();
     }
 
-    private async Task? ActuallyRunLine(string line)
+    private async Task ActuallyRunLine(string line)
     {
         _scriptState = _scriptState is null
                            ? await CSharpScript.RunAsync(line,
@@ -46,35 +46,29 @@ public sealed class CSharpRepl : MonoBehaviour, IConsoleLogger
                            : await _scriptState.ContinueWithAsync(line, ScriptOptions);
     }
 
-    private Task? _currentScriptRunTask = null;
-    private void Update()
+    private bool running = false;
+    // ReSharper disable once AsyncVoidMethod
+    private async void Update()
     {
-        switch (_currentScriptRunTask?.Status)
+        if (running) return;
+        if (!_scriptRunQueue.TryDequeue(out var line)) return;
+
+        Log.Info("> " + line);
+        running = true;
+        try
         {
-            case null:
-                if (_scriptRunQueue.TryDequeue(out var line))
-                {
-                    Log.Info("> " + line);
-                    _currentScriptRunTask = ActuallyRunLine(line);
-                }
-                break;
-            case TaskStatus.Canceled:
-                Log.Warning("Script execution was canceled.");
-                _currentScriptRunTask = null;
-                break;
-            case TaskStatus.Faulted:
-                LogException(_currentScriptRunTask.Exception!);
-                _currentScriptRunTask = null;
-                break;
-            case TaskStatus.RanToCompletion:
-                if (_scriptState!.ReturnValue is not null)
-                    Log.Info("=> " + _scriptState.ReturnValue);
-                else if (_scriptState.Exception is not null)
-                    LogException(_currentScriptRunTask.Exception!);
-                _currentScriptRunTask = null;
-                break;
-            case >= TaskStatus.Created or <= TaskStatus.WaitingToRun: break; // HURRY UP!!!!
+            await ActuallyRunLine(line!);
+            Log.Info("=> " + (_scriptState!.ReturnValue ?? "null"));
         }
+        catch (TaskCanceledException)
+        {
+            Log.Warning("Script execution was canceled.");
+        }
+        catch (Exception e)
+        {
+            LogException(e);
+        }
+        running = false;
     }
     private void LogException(Exception e)
     {

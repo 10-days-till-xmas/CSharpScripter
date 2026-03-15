@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Scripting;
 namespace CSharpScripter.Commands;
 
 public sealed partial class ScripterCommand
-{ // TODO: perhaps make this apply to the REPL too
+{   // TODO: perhaps make this apply to the REPL too
     // TODO: add a command to list current references and settings
     // TODO: let these settings exist in a config file too
     private Branch SettingsSubcommand =>
